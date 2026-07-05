@@ -32,6 +32,50 @@
             transition: background-color 0.3s ease;
         }
 
+        /* --- PANTALLA DE LOGUEO --- */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            box-sizing: border-box;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .btn-google {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            background: white;
+            color: #4a2831;
+            border: 2px solid var(--border);
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(255, 116, 149, 0.05);
+        }
+
+        .btn-google:hover {
+            border-color: var(--primary);
+            background-color: var(--accent-bg);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(255, 116, 149, 0.1);
+        }
+
+        .btn-google img {
+            width: 20px;
+            height: 20px;
+        }
+
         /* --- MENÚ DE NAVEGACIÓN --- */
         nav {
             width: 100%;
@@ -48,13 +92,16 @@
             width: 100%;
             max-width: 600px;
             display: flex;
+            gap: 5px;
+            padding: 0 10px;
+            align-items: center;
         }
 
         .nav-btn {
             flex: 1;
             background: none;
             border: none;
-            padding: 18px;
+            padding: 18px 10px;
             font-size: 1rem;
             font-weight: 600;
             color: #a3858c;
@@ -73,6 +120,22 @@
             color: var(--primary);
             border-bottom-color: var(--primary);
             background-color: var(--accent-bg);
+        }
+
+        .btn-logout {
+            background: none;
+            border: none;
+            color: #a3858c;
+            padding: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .btn-logout:hover {
+            color: #ff4772;
+            background: #ffecf0;
         }
 
         /* --- CONTENEDOR PRINCIPAL --- */
@@ -359,105 +422,123 @@
 </head>
 <body>
 
-<nav>
-    <div class="nav-container">
-        <button class="nav-btn active" onclick="switchView('registro', this)">📝 Registro</button>
-        <button class="nav-btn" onclick="switchView('historial', this)">📊 Historial y Evolución</button>
+<!-- PANTALLA DE LOGUEO -->
+<div id="login-screen" class="login-container">
+    <div class="card" style="text-align: center; width: 100%;">
+        <h1 style="font-size: 1.8rem; margin-bottom: 10px;">Métrica de Estudio</h1>
+        <p style="color: #a3858c; font-size: 0.95rem; margin-bottom: 25px;">Ingresa para gestionar tu rendimiento académico</p>
+        <button id="authBtn" class="btn-google">
+            <img src="https://cdns.iconmonstr.com/wp-content/releases/preview/2013/240/iconmonstr-google-plus-1.png" alt="Google icon" style="filter: hue-rotate(315deg);"> 
+            Continuar con Google
+        </button>
     </div>
-</nav>
+</div>
 
-<div class="main-container">
-    <header>
-        <h1>Métrica de Estudio</h1>
-        <p>Controla y evalúa tu desempeño académico diario</p>
-    </header>
-
-    <div id="view-registro" class="view-section active">
-        <div class="card">
-            <h3>Registrar Nueva Sesión</h3>
-            <form id="studyForm">
-                <div class="form-group">
-                    <label for="date">Fecha de la sesión:</label>
-                    <input type="date" id="date" required>
-                </div>
-                <div class="form-group">
-                    <label for="plannedHours">Horas Planeadas para estudiar:</label>
-                    <input type="number" id="plannedHours" min="0.1" step="0.1" placeholder="Ej. 4" required>
-                </div>
-                <div class="form-group">
-                    <label for="actualHours">Horas Reales Logradas:</label>
-                    <input type="number" id="actualHours" min="0" step="0.1" placeholder="Ej. 3.5" required>
-                </div>
-                <button type="submit" class="btn-submit">Guardar Registro</button>
-            </form>
-
-            <div class="result-box" id="efficiencyResult" style="display: none;">
-                Eficiencia de la sesión: <span id="efficiencyValue">0</span>% ✨
-            </div>
+<!-- CONTENIDO PRINCIPAL DE LA APP (Oculto por defecto) -->
+<div id="app-content" style="display: none; width: 100%;">
+    <nav>
+        <div class="nav-container">
+            <button class="nav-btn active" id="btn-registro">📝 Registro</button>
+            <button class="nav-btn" id="btn-historial">📊 Historial</button>
+            <button class="btn-logout" id="btnLogout">🚪 Salir</button>
         </div>
+    </nav>
 
-        <div class="card">
-            <h3>Centro de Utilidades Académicas</h3>
-            <div class="tools-grid">
-                <div class="tool-subcard">
-                    <strong style="font-size: 0.9rem; color: #6e414c;">⏱️ Enfoque Pomodoro</strong>
-                    <div class="pomo-wrapper">
-                        <div id="pomoDisplay">25:00</div>
-                        <input type="number" id="pomoInput" class="pomo-input" min="1" max="180" value="25" style="display: none;">
+    <div class="main-container" style="margin: 0 auto;">
+        <header>
+            <h1>Métrica de Estudio</h1>
+            <p>Controla y evalúa tu desempeño académico diario</p>
+        </header>
+
+        <div id="view-registro" class="view-section active">
+            <div class="card">
+                <h3>Registrar Nueva Sesión</h3>
+                <form id="studyForm">
+                    <div class="form-group">
+                        <label for="date">Fecha de la sesión:</label>
+                        <input type="date" id="date" required>
                     </div>
-                    <div class="pomo-controls">
-                        <button type="button" class="pomodoro-btn" id="pomoBtn">Iniciar</button>
-                        <button type="button" class="pomodoro-btn" id="editPomoBtn">🔧 Ajustar</button>
+                    <div class="form-group">
+                        <label for="plannedHours">Horas Planeadas para estudiar:</label>
+                        <input type="number" id="plannedHours" min="0.1" step="0.1" placeholder="Ej. 4" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="actualHours">Horas Reales Logradas:</label>
+                        <input type="number" id="actualHours" min="0" step="0.1" placeholder="Ej. 3.5" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Guardar Registro</button>
+                </form>
+
+                <div class="result-box" id="efficiencyResult" style="display: none;">
+                    Eficiencia de la sesión: <span id="efficiencyValue">0</span>% ✨
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Centro de Utilidades Académicas</h3>
+                <div class="tools-grid">
+                    <div class="tool-subcard">
+                        <strong style="font-size: 0.9rem; color: #6e414c;">⏱️ Enfoque Pomodoro</strong>
+                        <div class="pomo-wrapper">
+                            <div id="pomoDisplay">25:00</div>
+                            <input type="number" id="pomoInput" class="pomo-input" min="1" max="180" value="25" style="display: none;">
+                        </div>
+                        <div class="pomo-controls">
+                            <button type="button" class="pomodoro-btn" id="pomoBtn">Iniciar</button>
+                            <button type="button" class="pomodoro-btn" id="editPomoBtn">🔧 Ajustar</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tool-subcard" style="align-items: flex-start; text-align: left;">
+                        <strong style="font-size: 0.9rem; color: #6e414c; margin-bottom: 4px;">🔗 Accesos Rápidos</strong>
+                        <div>
+                            <a href="https://drive.google.com" target="_blank" class="link-tag">Drive</a>
+                            <a href="https://classroom.google.com" target="_blank" class="link-tag">Classroom</a>
+                        </div>
                     </div>
                 </div>
                 
-                <div class="tool-subcard" style="align-items: flex-start; text-align: left;">
-                    <strong style="font-size: 0.9rem; color: #6e414c; margin-bottom: 4px;">🔗 Accesos Rápidos</strong>
-                    <div>
-                        <a href="https://drive.google.com" target="_blank" class="link-tag">Drive</a>
-                        <a href="https://classroom.google.com" target="_blank" class="link-tag">Classroom</a>
-                    </div>
+                <div class="tip-box">
+                    🌸 <strong>Tip de estudio:</strong> Personaliza tu bloque. Los expertos recomiendan lapsos de 50 minutos para materias complejas y 25 minutos para lecturas rápidas.
                 </div>
             </div>
-            
-            <div class="tip-box">
-                🌸 <strong>Tip de estudio:</strong> Personaliza tu bloque. Los expertos recomiendan lapsos de 50 minutos para materias complejas y 25 minutos para lecturas rápidas.
-            </div>
-        </div>
-    </div>
-
-    <div id="view-historial" class="view-section">
-        <div class="card">
-            <h3>Progreso del Tiempo Real de Estudio</h3>
-            <div class="chart-container">
-                <canvas id="studyChart"></canvas>
-            </div>
         </div>
 
-        <div class="card">
-            <h3>Base de Datos de Sesiones</h3>
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Fecha</th>
-                            <th>Planificado</th>
-                            <th>Realizado</th>
-                            <th>Eficiencia</th>
-                            <th>Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyTableBody"></tbody>
-                </table>
+        <div id="view-historial" class="view-section">
+            <div class="card">
+                <h3>Progreso del Tiempo Real de Estudio</h3>
+                <div class="chart-container">
+                    <canvas id="studyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Base de Datos de Sesiones</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Planificado</th>
+                                <th>Realizado</th>
+                                <th>Eficiencia</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- CONFIGURACIÓN Y LÓGICA DE FIREBASE (MÓDULOS ES) -->
+<!-- CONFIGURACIÓN Y LÓGICA DE FIREBASE -->
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    // Importaciones necesarias para la autenticación
+    import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBYW3OWl9AJZTO1fjT04sMRVMK7hGyAK5A",
@@ -472,10 +553,18 @@
     // Inicializar Firebase e instancias
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const sessionsCollection = collection(db, "sesiones");
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
 
+    let sessionsCollection;
     let studyData = [];
     let studyChart;
+    let unsubscribeSnapshot = null; // Para limpiar el listener de datos al desloguearse
+
+    const loginScreen = document.getElementById('login-screen');
+    const appContent = document.getElementById('app-content');
+    const authBtn = document.getElementById('authBtn');
+    const btnLogout = document.getElementById('btnLogout');
 
     const studyForm = document.getElementById('studyForm');
     const historyTableBody = document.getElementById('historyTableBody');
@@ -484,19 +573,56 @@
 
     document.getElementById('date').value = new Date().toISOString().split('T')[0];
 
-    // Inicializar gráfico vacío
-    renderChart();
-
-    // Escuchar cambios en Firestore en tiempo real (Sustituye a LocalStorage)
-    const q = query(sessionsCollection, orderBy("date", "asc"));
-    onSnapshot(q, (snapshot) => {
-        studyData = [];
-        snapshot.forEach((doc) => {
-            studyData.push({ id: doc.id, ...doc.data() });
-        });
-        renderTable();
-        updateChart();
+    // --- MANEJO DEL ESTADO DE AUTENTICACIÓN ---
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            // Usuario logueado: Cambiar pantallas
+            loginScreen.style.display = 'none';
+            appContent.style.display = 'block';
+            
+            // Inicializar base de datos específica o global
+            sessionsCollection = collection(db, "sesiones");
+            
+            // Renderizar la gráfica y escuchar Firestore
+            renderChart();
+            cargarDatosRealtime();
+        } else {
+            // Usuario deslogueado: Mostrar login y ocultar app
+            loginScreen.style.display = 'flex';
+            appContent.style.display = 'none';
+            studyData = [];
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+        }
     });
+
+    // Eventos de Login y Logout
+    authBtn.addEventListener('click', async () => {
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (error) {
+            console.error("Error en la autenticación: ", error);
+        }
+    });
+
+    btnLogout.addEventListener('click', async () => {
+        try {
+            await signOut(auth);
+        } catch (error) {
+            console.error("Error al cerrar sesión: ", error);
+        }
+    });
+
+    function cargarDatosRealtime() {
+        const q = query(sessionsCollection, orderBy("date", "asc"));
+        unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
+            studyData = [];
+            snapshot.forEach((doc) => {
+                studyData.push({ id: doc.id, ...doc.data() });
+            });
+            renderTable();
+            updateChart();
+        });
+    }
 
     // Guardar nuevo registro en Firebase
     studyForm.addEventListener('submit', async (e) => {
@@ -534,7 +660,6 @@
             historyTableBody.appendChild(row);
         });
 
-        // Mapear eventos de borrado de forma segura dentro del módulo
         document.querySelectorAll('.btn-delete').forEach(button => {
             button.addEventListener('click', async (e) => {
                 const id = e.target.getAttribute('data-id');
@@ -549,6 +674,7 @@
 
     function renderChart() {
         const ctx = document.getElementById('studyChart').getContext('2d');
+        if (studyChart) studyChart.destroy(); // Evita duplicados al re-loguearse
         studyChart = new Chart(ctx, {
             type: 'line',
             data: {
@@ -581,6 +707,30 @@
             studyChart.update();
         }
     }
+
+    /* --- GESTIÓN DE PESTAÑAS --- */
+    const btnRegistro = document.getElementById('btn-registro');
+    const btnHistorial = document.getElementById('btn-historial');
+    const viewRegistro = document.getElementById('view-registro');
+    const viewHistorial = document.getElementById('view-historial');
+
+    function switchView(targetView) {
+        if (targetView === 'registro') {
+            viewRegistro.classList.add('active');
+            viewHistorial.classList.remove('active');
+            btnRegistro.classList.add('active');
+            btnHistorial.classList.remove('active');
+        } else if (targetView === 'historial') {
+            viewHistorial.classList.add('active');
+            viewRegistro.classList.remove('active');
+            btnHistorial.classList.add('active');
+            btnRegistro.classList.remove('active');
+            if (studyChart) studyChart.resize();
+        }
+    }
+
+    btnRegistro.addEventListener('click', () => switchView('registro'));
+    btnHistorial.addEventListener('click', () => switchView('historial'));
 
     /* --- POMODORO --- */
     let currentPomoMinutes = 25; 
@@ -660,16 +810,6 @@
         const mins = Math.floor(pomoSeconds / 60).toString().padStart(2, '0');
         const secs = (pomoSeconds % 60).toString().padStart(2, '0');
         pomoDisplay.textContent = `${mins}:${secs}`;
-    }
-</script>
-
-<script>
-    // Mantener la función global para cambiar de pestaña accesible por botones HTML
-    function switchView(viewName, buttonElement) {
-        document.querySelectorAll('.view-section').forEach(section => section.classList.remove('active'));
-        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-        document.getElementById(`view-${viewName}`).classList.add('active');
-        buttonElement.classList.add('active');
     }
 </script>
 
